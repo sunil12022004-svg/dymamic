@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images.png">
+    <title>Nexus | Dynamic User Profile Management</title>
+    <!-- Modern Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-users-rays"></i>
+                <h2>Nexus</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="navUsers"><i class="fa-solid fa-users"></i>
+                    <span>Users</span></a>
+                <a href="#" class="nav-item" id="navAnalytics"><i class="fa-solid fa-chart-pie"></i>
+                    <span>Analytics</span></a>
+                <a href="#" class="nav-item" id="navSettings"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
+                <a href="#" class="nav-item danger" id="btnSignOut" style="margin-top: auto; display: none;"><i
+                        class="fa-solid fa-right-from-bracket"></i> <span>Sign Out</span></a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-text">
+                    <h1 id="pageTitle">User Management</h1>
+                    <p id="pageSubtitle">Manage access, view profiles, and update user roles dynamically.</p>
+                </div>
+                <button class="btn btn-primary" id="openAddModalBtn">
+                    <i class="fa-solid fa-plus"></i> Add New User
+                </button>
+            </header>
+
+            <!-- ================= VIEW: USERS ================= -->
+            <div id="viewUsers" class="view-section active-view">
+                <!-- Dashboard Stats -->
+                <section class="dashboard-stats">
+                    <div class="stat-card glass-panel fade-in">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-details">
+                            <h3>Total Users</h3>
+                            <p id="totalUsersStat">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel fade-in" style="animation-delay: 0.1s;">
+                        <div class="stat-icon active-icon"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="stat-details">
+                            <h3>Active Profiles</h3>
+                            <p id="activeUsersStat">0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Table Section -->
+                <section class="table-section glass-panel fade-in" style="animation-delay: 0.2s;">
+                    <div class="table-header">
+                        <h2>Directory</h2>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="searchInput" placeholder="Search by name or email...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersList">
+                                <!-- Rows dynamically populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Loading & Empty States -->
+                    <div id="loadingState" class="state-container hidden">
+                        <div class="spinner"></div>
+                        <p>Loading user data...</p>
+                    </div>
+                    <div id="emptyState" class="state-container hidden">
+                        <i class="fa-solid fa-user-xmark"
+                            style="font-size: 3rem; color: rgba(255,255,255,0.2); margin-bottom: 1rem;"></i>
+                        <p>No users found. Try adding one.</p>
+                    </div>
+
+                    <!-- Pagination Controls -->
+                    <div class="pagination-footer">
+                        <div class="pagination-info">
+                            Showing <span id="pageStart">0</span> to <span id="pageEnd">0</span> of <span
+                                id="totalItems">0</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="btn btn-icon" id="prevPage"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="currentPage">1</span>
+                            <button class="btn btn-icon" id="nextPage"><i
+                                    class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================= VIEW: ANALYTICS ================= -->
+            <div id="viewAnalytics" class="view-section hidden-view fade-in">
+                <section class="glass-panel" style="padding: 2rem;">
+                    <h2>Demographics Dashboard</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Overview of currently active data
+                        distributions.</p>
+
+                    <div class="analytics-grid">
+                        <div class="chart-card">
+                            <h3>Roles Distribution</h3>
+                            <div class="bar-chart" id="rolesDistributionList">
+                                <!-- Bars dynamically generated by JS based on assigned roles -->
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3>Account Statuses</h3>
+                            <div class="status-summary">
+                                <div class="status-circle active-circle">
+                                    <h4 id="statActive">0</h4>
+                                    <span>Active</span>
+                                </div>
+                                <div class="status-circle warning-circle">
+                                    <h4 id="statInactive">0</h4>
+                                    <span>Inactive</span>
+                                </div>
+                                <div class="status-circle danger-circle">
+                                    <h4 id="statSuspended">0</h4>
+                                    <span>Suspended</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================= VIEW: SETTINGS ================= -->
+            <div id="viewSettings" class="view-section hidden-view fade-in">
+                <section class="glass-panel" style="padding: 2rem; max-width: 600px;">
+                    <h2>System Preferences</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Manage application settings and defaults.
+                    </p>
+
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label>Default User Role on Creation</label>
+                            <select id="prefDefaultRole">
+                                <!-- Dynamically filled via JS -->
+                            </select>
+                        </div>
+                        <div class="form-group"
+                            style="display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem;">
+                            <input type="checkbox" id="prefNotifications" checked style="width: auto;">
+                            <label for="prefNotifications" style="margin: 0; display: inline-block;">Enable Push
+                                Notifications</label>
+                        </div>
+                        <div class="form-group"
+                            style="display: flex; align-items: center; gap: 1rem; margin-top: 1rem;">
+                            <input type="checkbox" id="prefDarkMode" checked style="width: auto;">
+                            <label for="prefDarkMode" style="margin: 0; display: inline-block;">Enforce Dark
+                                Mode</label>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 2rem;">
+                            Save Preferences
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Form for Add/Edit -->
+    <div id="userModal" class="modal-overlay">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New User</h2>
+                <button class="btn-close" id="closeModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label for="userName">Full Name</label>
+                    <input type="text" id="userName" required placeholder="e.g. Karthi Dev">
+                </div>
+                <div class="form-group">
+                    <label for="userEmail">Email Address</label>
+                    <input type="email" id="userEmail" required placeholder="e.g. karthi@example.com">
+                </div>
+                <div class="form-group" id="passwordGroup">
+                    <label for="userPassword">Password</label>
+                    <input type="password" id="userPassword" placeholder="Minimum 6 characters">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userPhone">Phone Number</label>
+                        <input type="tel" id="userPhone" placeholder="10-digit mobile number">
+                    </div>
+                    <div class="form-group">
+                        <label for="userResume">Resume URL</label>
+                        <input type="url" id="userResume" placeholder="Link to PDF/Doc">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userRole">Role</label>
+                        <select id="userRole" required>
+                            <!-- Dynamically filled via JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userStatus">Status</label>
+                        <select id="userStatus" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Suspended">Suspended</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveUserBtn">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay active">
+        <div class="modal-content glass-panel" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Nexus Login</h2>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+                <p style="text-align: center; margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">
+                    Don't have an account? <a href="#" id="showRegisterLink" style="color: var(--primary);">Sign Up</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Registration Modal (Self-Signup) -->
+    <div id="registerModal" class="modal-overlay">
+        <div class="modal-content glass-panel" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <button class="btn-close" id="closeRegisterBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Phone</label>
+                    <input type="tel" id="regPhone">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
